@@ -1,0 +1,21 @@
+# Secrets & local environment
+.env
+.env.local
+.hf_token
+
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Downloaded model weights & runtime caches (auto-downloaded on first launch)
+models/
+.cache/
+
+# Generated media & OS junk
+*.wav
+*.srt
+*.mp3
+.DS_Store
+Thumbs.db

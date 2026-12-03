@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DubPulse Studio | 跨境多语种配音与字幕工作台</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Deep Ethereal Acoustic Space + 3D Warp Particle Backdrop -->
+  <div class="ethereal-backdrop" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <canvas id="warpCanvas" class="warp-canvas"></canvas>
+    <div class="acoustic-grid"></div>
+  </div>
+
+  <div class="studio-app">
+    <!-- Minimal Studio Top Bar (Proposal A Pill Selectors) -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+            <defs>
+              <linearGradient id="logoFrame" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1B1D29"/>
+                <stop offset="100%" stop-color="#07070B"/>
+              </linearGradient>
+              <linearGradient id="logoCore" x1="20" y1="7" x2="20" y2="33" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFF5C"/>
+                <stop offset="55%" stop-color="#FFFF00"/>
+                <stop offset="100%" stop-color="#B8D900"/>
+              </linearGradient>
+              <linearGradient id="logoWing" x1="20" y1="10" x2="20" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#8B96AD"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#logoFrame)" stroke="#2E3142" stroke-width="1.2"/>
+            <rect x="8.5" y="16.5" width="2.8" height="7" rx="1.4" fill="url(#logoWing)" opacity="0.5"/>
+            <rect x="13.5" y="12" width="2.8" height="16" rx="1.4" fill="url(#logoWing)" opacity="0.92"/>
+            <rect x="18.6" y="7.5" width="3" height="25" rx="1.5" fill="url(#logoCore)"/>
+            <rect x="23.8" y="12" width="2.8" height="16" rx="1.4" fill="url(#logoWing)" opacity="0.92"/>
+            <rect x="28.8" y="16.5" width="2.8" height="7" rx="1.4" fill="url(#logoWing)" opacity="0.5"/>
+          </svg>
+        </span>
+        <div class="brand-wordmark">
+          <span class="brand-name">DubPulse</span>
+          <span class="brand-badge mono">STUDIO</span>
+        </div>
+      </div>
+
+      <!-- Center: 2 Sleek Selector Pills (Market + Voice Cast w/ Quick Audition) -->
+      <div class="topbar-selectors">
+        <!-- Market Selector Pill -->
+        <div class="popover-anchor">
+          <button type="button" class="selector-pill" id="marketPillBtn" aria-expanded="false">
+            <span class="pill-code mono" id="pillMarketCode">US</span>
+            <span class="pill-text" id="pillMarketName">美国 · 英语</span>
+            <svg class="pill-chevron" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 7.5L10 12.5L15 7.5" />
+            </svg>
+          </button>
+
+          <!-- 12-Market Popover Grid -->
+          <div class="studio-popover market-popover" id="marketPopover" hidden>
+            <div class="popover-head">
+              <span class="popover-title" data-i18n="pickMarketTitle">选择投放国家 / 语种</span>
+              <div class="popover-tabs" id="regionTabs">
+                <button type="button" class="pop-tab active" data-region="ALL" data-i18n="regionAll">全部 24</button>
+                <button type="button" class="pop-tab" data-region="CEE" data-i18n="regionCee">中东欧 11</button>
+                <button type="button" class="pop-tab" data-region="WEST" data-i18n="regionWest">欧美主力 8</button>
+                <button type="button" class="pop-tab" data-region="ASIA" data-i18n="regionAsia">亚太新兴 5</button>
+              </div>
+            </div>
+            <div class="market-grid" id="marketGrid"></div>
+          </div>
+        </div>
+
+        <!-- Voice Selector Pill + Inline 2s Audition Trigger -->
+        <div class="popover-anchor voice-pill-group">
+          <button type="button" class="selector-pill selector-pill-left" id="voicePillBtn" aria-expanded="false">
+            <span class="pill-code mono" id="pillVoiceId">F1</span>
+            <span class="pill-text" id="pillVoiceName">Sarah · 通用商业女声</span>
+            <svg class="pill-chevron" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 7.5L10 12.5L15 7.5" />
+            </svg>
+          </button>
+          <button type="button" class="pill-audition-btn" id="quickAuditionBtn" title="试听当前声线 2 秒样音">
+            <svg class="aud-play-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span class="aud-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+
+          <!-- 10-Voice Audition Popover -->
+          <div class="studio-popover voice-popover" id="voicePopover" hidden>
+            <div class="popover-head">
+              <span class="popover-title" data-i18n="pickVoiceTitle">选择配音音色 · 点击 ▶ 试听 2s 样音</span>
+              <div class="popover-tabs" id="genderTabs">
+                <button type="button" class="pop-tab active" data-gender="ALL" data-i18n="genderAll">全部 10</button>
+                <button type="button" class="pop-tab" data-gender="F" data-i18n="genderF">女声 F1–F5</button>
+                <button type="button" class="pop-tab" data-gender="M" data-i18n="genderM">男声 M1–M5</button>
+              </div>
+            </div>
+            <div class="voice-grid" id="voiceGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Engine Status + GitHub / Hugging Face Icons + ZH/EN Toggle -->
+      <div class="topbar-right">
+        <span class="engine-dot-pill" title="Supertonic 3 Engine & HF Agents API Ready">
+          <span class="live-dot"></span>
+          <span class="mono" data-i18n="engineTag">AGENT READY</span>
+        </span>
+
+        <div class="social-links" aria-label="Project Links">
+          <a
+            id="githubLink"
+            class="icon-link-btn"
+            href="https://github.com/KeterFi/DubPulse"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="GitHub · KeterFi/DubPulse"
+            aria-label="GitHub"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+            </svg>
+          </a>
+          <a
+            id="hfLink"
+            class="icon-link-btn icon-link-hf"
+            href="https://huggingface.co/xufuaa"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Hugging Face · xufuaa"
+            aria-label="Hugging Face"
+          >
+            <svg viewBox="0 0 95 88" width="17" height="17" fill="none">
+              <path fill="#FFD21E" d="M47.21 76.5a34.75 34.75 0 1 0 0-69.5 34.75 34.75 0 0 0 0 69.5Z" />
+              <path fill="#FF9D0B" d="M81.96 41.75a34.75 34.75 0 1 0-69.5 0 34.75 34.75 0 0 0 69.5 0Zm-73.5 0a38.75 38.75 0 1 1 77.5 0 38.75 38.75 0 0 1-77.5 0Z" />
+              <path fill="#3A3B45" d="M58.5 32.3c1.28.44 1.78 3.06 3.07 2.38a5 5 0 1 0-6.76-2.07c.61 1.15 2.55-.72 3.7-.32ZM34.95 32.3c-1.28.44-1.79 3.06-3.07 2.38a5 5 0 1 1 6.76-2.07c-.61 1.15-2.56-.72-3.7-.32Z" />
+              <path fill="#FF323D" d="M46.96 56.29c9.83 0 13-8.76 13-13.26 0-2.34-1.57-1.6-4.09-.36-2.33 1.15-5.46 2.74-8.9 2.74-7.19 0-13-6.88-13-2.38s3.16 13.26 13 13.26Z" />
+              <path fill="#3A3B45" fill-rule="evenodd" d="M39.43 54a8.7 8.7 0 0 1 5.3-4.49c.4-.12.81.57 1.24 1.28.4.68.82 1.37 1.24 1.37.45 0 .9-.68 1.33-1.35.45-.7.89-1.38 1.32-1.25a8.61 8.61 0 0 1 5 4.17c3.73-2.94 5.1-7.74 5.1-10.7 0-2.34-1.57-1.6-4.09-.36l-.14.07c-2.31 1.15-5.39 2.67-8.77 2.67s-6.45-1.52-8.77-2.67c-2.6-1.29-4.23-2.1-4.23.29 0 3.05 1.46 8.06 5.47 10.97Z" clip-rule="evenodd" />
+              <path fill="#FFD21E" d="M38.6 76.69c2.75-4.04 2.55-7.07-1.22-10.84-3.78-3.77-5.98-9.3-5.98-9.3s-.82-3.2-2.69-2.9c-1.87.3-3.24 5.08.68 8.01 3.91 2.93-.78 4.92-2.29 2.17-1.5-2.75-5.62-9.82-7.76-11.18-2.13-1.35-3.63-.6-3.13 2.2.5 2.79 9.43 9.55 8.56 11-.87 1.47-3.93-1.71-3.93-1.71s-9.57-8.71-11.66-6.44c-2.08 2.27 1.59 4.17 6.8 7.33 5.23 3.16 5.64 4 4.9 5.2-.75 1.2-12.28-8.53-13.36-4.4-1.08 4.11 11.77 5.3 10.98 8.15-.8 2.85-9.06-5.38-10.74-2.18-1.7 3.21 11.65 6.98 11.76 7.01 4.3 1.12 15.25 3.49 19.08-2.12ZM56.33 76.69c-2.75-4.04-2.56-7.07 1.22-10.84 3.77-3.77 5.97-9.3 5.97-9.3s.82-3.2 2.7-2.9c1.86.3 3.23 5.08-.68 8.01-3.92 2.93.78 4.92 2.28 2.17 1.51-2.75 5.63-9.82 7.76-11.18 2.13-1.35 3.64-.6 3.13 2.2-.5 2.79-9.42 9.55-8.55 11 .86 1.47 3.92-1.71 3.92-1.71s9.58-8.71 11.66-6.44c2.08 2.27-1.58 4.17-6.8 7.33-5.23 3.16-5.63 4-4.9 5.2.75 1.2 12.28-8.53 13.36-4.4 1.08 4.11-11.76 5.3-10.97 8.15.8 2.85 9.05-5.38 10.74-2.18 1.69 3.21-11.65 6.98-11.76 7.01-4.31 1.12-15.26 3.49-19.08-2.12Z" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Interface Language">
+          <button type="button" class="lang-btn active" data-ui-lang="zh">中</button>
+          <button type="button" class="lang-btn" data-ui-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace (60% Left Creative Stage | 40% Right Studio Monitor) -->
+    <main class="split-workspace">
+      <!-- LEFT STAGE: Minimal Script Writing & Command Dock -->
+      <section class="creative-stage" aria-label="Script Editor">
+        <div class="stage-meta-bar">
+          <div class="stage-context">
+            <span class="mono ctx-code" id="stageLangCode">EN</span>
+            <span class="ctx-dot">·</span>
+            <span class="ctx-desc" id="stageVoiceDesc">清亮自然 · 适合跨境电商主推、品牌口播与多国通用场景</span>
+          </div>
+          <button type="button" class="text-btn" id="clearTextBtn" data-i18n="clearBtn">清空</button>
+        </div>
+
+        <!-- Supertonic-3 Signature 4px Vertical White Bar + Large Editorial Editor -->
+        <div class="editor-frame">
+          <textarea
+            id="scriptInput"
+            class="editorial-textarea"
+            spellcheck="false"
+            maxlength="600"
+            placeholder="输入目标国家语种的配音台词，或点击下方场景灵感快速试听..."
+          ></textarea>
+        </div>
+
+        <!-- Subtle Presets + Translate Action + Live Counter -->
+        <div class="stage-footer-meta">
+          <div class="stage-tools-left">
+            <div class="translate-bar">
+              <button type="button" class="translate-btn" id="translateBtn">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
+                </svg>
+                <span id="translateBtnText">翻译为 美国英语</span>
+              </button>
+              <button type="button" class="undo-src-btn" id="restoreSrcBtn" hidden data-i18n="restoreSrcBtn">↩ 还原原文</button>
+            </div>
+
+            <span class="tools-divider" aria-hidden="true"></span>
+
+            <div class="preset-strip" id="presetGroup">
+              <button type="button" class="preset-chip active" data-preset="ecom" data-i18n="presetEcom">跨境带货</button>
+              <button type="button" class="preset-chip" data-preset="brand" data-i18n="presetBrand">商业 TVC</button>
+              <button type="button" class="preset-chip" data-preset="shorts" data-i18n="presetShorts">短视频解说</button>
+              <button type="button" class="preset-chip" data-preset="multiline" data-i18n="presetMultiline">多段字幕</button>
+              <button type="button" class="preset-chip" data-preset="freeform" data-i18n="presetFreeform">自由输入</button>
+            </div>
+          </div>
+
+          <div class="counter-strip mono">
+            <span class="warn-text" id="charWarning"></span>
+            <span id="estDurationStat">~0.0s</span>
+            <span class="sep">/</span>
+            <span><span id="charCount">0</span>/600</span>
+          </div>
+        </div>
+
+        <!-- Bottom Command Dock: Speed + Advanced Popover + Neon-Yellow Generate CTA -->
+        <div class="command-dock">
+          <div class="dock-speed">
+            <div class="dock-speed-head">
+              <label for="speedRange" data-i18n="speedLabel">语速</label>
+              <span class="mono speed-val" id="speedValue">1.05x</span>
+            </div>
+            <input type="range" id="speedRange" min="0.80" max="1.30" step="0.05" value="1.05" />
+          </div>
+
+          <!-- Advanced Settings Popover Anchor -->
+          <div class="popover-anchor dock-adv-anchor">
+            <button type="button" class="adv-btn" id="advBtn" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span data-i18n="advBtn">高级</span>
+            </button>
+
+            <div class="studio-popover adv-popover" id="advPopover" hidden>
+              <div class="adv-title" data-i18n="advTitle">专业声学与字幕调节</div>
+
+              <div class="adv-field">
+                <div class="adv-field-head">
+                  <label for="qualityRange" data-i18n="qualityLabel">合成精度 (Steps)</label>
+                  <span class="mono" id="qualityValue">8 Steps</span>
+                </div>
+                <input type="range" id="qualityRange" min="2" max="16" step="1" value="8" />
+                <div class="adv-hint" data-i18n="qualityHint">默认 8 步最快最稳；12–16 步细节更饱满</div>
+              </div>
+
+              <div class="adv-field">
+                <div class="adv-field-head">
+                  <label for="srtWidthRange" data-i18n="srtWidthLabel">SRT 单行字符上限</label>
+                  <span class="mono" id="srtWidthValue">38 chars</span>
+                </div>
+                <input type="range" id="srtWidthRange" min="16" max="60" step="2" value="38" />
+                <div class="adv-hint" data-i18n="srtHint">TikTok / Reels 竖屏推荐 28–38 字符</div>
+              </div>
+
+              <div class="adv-field">
+                <div class="adv-field-head">
+                  <label for="silenceRange" data-i18n="silenceLabel">句间停顿</label>
+                  <span class="mono" id="silenceValue">0.25s</span>
+                </div>
+                <input type="range" id="silenceRange" min="0.05" max="0.60" step="0.05" value="0.25" />
+                <div class="adv-hint" data-i18n="silenceHint">短视频快节奏推荐 0.15–0.25s</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="generateBtn" class="generate-cta">
+            <svg class="cta-bolt" viewBox="0 0 24 24" width="17" height="17" fill="none">
+              <path d="M13.5 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13.5 2Z" fill="currentColor" />
+            </svg>
+            <span id="generateBtnText" data-i18n="generateBtn">生成配音</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT MONITOR: Studio Playback, Live Synced SRT & Asset Delivery -->
+      <aside class="monitor-deck" aria-label="Studio Output Monitor">
+        <!-- Standby State (Before First Generation) -->
+        <div class="monitor-standby" id="monitorStandby">
+          <div class="standby-wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <h2 class="standby-title" data-i18n="standbyTitle">准备就绪 · 等待生成</h2>
+          <p class="standby-desc" data-i18n="standbyDesc">
+            在左侧输入外语台词并点击「生成配音」，右侧将实时呈现 44.1kHz 无损波形、同步高亮字幕与 WAV / SRT / TXT 导出。
+          </p>
+          <button type="button" class="standby-audition-btn" id="standbyAuditionBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span id="standbyAuditionText">试听当前声线 · F1 Sarah (2s)</span>
+          </button>
+        </div>
+
+        <!-- Synthesizing Overlay State -->
+        <div class="monitor-loading" id="monitorLoading" hidden>
+          <div class="loading-ring"></div>
+          <div class="loading-label mono" id="loadingLabel">SYNTHESIZING · SUPERTONIC 3...</div>
+        </div>
+
+        <!-- Ready Output Monitor -->
+        <div class="monitor-ready" id="monitorReady" hidden>
+          <!-- Monitor Top Identity & Metrics -->
+          <div class="monitor-head">
+            <div>
+              <div class="mon-title mono" id="resultTakeName">DubPulse · US</div>
+              <div class="mon-sub mono" id="resultTakeSub">F1 Sarah · 1.05x · 44.1kHz</div>
+            </div>
+            <div class="mon-metrics mono">
+              <span><b id="metricLatency">1.20s</b> <i data-i18n="mLat">耗时</i></span>
+              <span><b id="metricDuration">6.4s</b> <i data-i18n="mDur">时长</i></span>
+              <span><b id="metricRtf">0.19x</b> <i>RTF</i></span>
+            </div>
+          </div>
+
+          <!-- Sleek Waveform Player -->
+          <div class="player-box">
+            <button type="button" class="play-circle" id="playPauseBtn" aria-label="Play / Pause">
+              <svg id="playIcon" viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" hidden>
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+              </svg>
+            </button>
+
+            <div class="player-wave-col">
+              <div class="waveform-scrubber" id="progressContainer" role="slider" aria-label="Seek Audio">
+                <div class="waveform-bars" id="waveformBars"></div>
+              </div>
+              <div class="player-times mono">
+                <span id="currentTimeLabel">0:00</span>
+                <span id="totalTimeLabel">0:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Synced Subtitle Stream (Click any line to seek!) -->
+          <div class="sub-stream-head">
+            <div class="sub-tabs">
+              <button type="button" class="sub-tab active" data-sub-tab="srt" data-i18n="tabSrt">SRT 同步字幕</button>
+              <button type="button" class="sub-tab" data-sub-tab="txt" data-i18n="tabTxt">TXT 全文</button>
+            </div>
+            <button type="button" class="text-btn mono" id="copySubBtn" data-i18n="copySrt">复制</button>
+          </div>
+
+          <div class="sub-stream-body" id="srtPreviewView"></div>
+          <pre class="sub-txt-body" id="txtPreviewView" hidden></pre>
+
+          <!-- Clean 3-Button Export Dock -->
+          <div class="delivery-dock">
+            <button type="button" class="dl-btn dl-btn-wav" id="downloadWavBtn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" />
+              </svg>
+              <span data-i18n="dlWav">WAV 无损</span>
+            </button>
+            <button type="button" class="dl-btn" id="downloadSrtBtn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" />
+              </svg>
+              <span data-i18n="dlSrt">SRT 字幕</span>
+            </button>
+            <button type="button" class="dl-btn" id="downloadTxtBtn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" />
+              </svg>
+              <span data-i18n="dlTxt">TXT 全文</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="studio-toast" id="studioToast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
